@@ -241,24 +241,85 @@ rep('''    for(const t of tiles){if(!ok())return;t.classList.add('hint');try{awa
 # ---------- styles ----------
 CSS = '''
 /* CAST 0.6.14: rest cell for gaze access. */
-.rest-cell{--rest:7.5rem;position:absolute;z-index:6;width:var(--rest);height:var(--rest);display:grid;place-content:center;justify-items:center;gap:6px;padding:8px;border:3px dashed #7d9a96;border-radius:22px;background:#fffffff2;color:#365a5d;font-family:var(--font-ui,inherit);font-size:clamp(.8rem,calc(var(--rest)*.14),1.15rem);font-weight:700;line-height:1.1;cursor:pointer;box-shadow:0 3px 0 #193c4014}
+.rest-cell{--rest:7.5rem;--depth:color-mix(in srgb,var(--ink) 14%,transparent);position:absolute;z-index:6;width:var(--rest);height:var(--rest);display:grid;place-content:center;justify-items:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--surface,#fff);color:var(--ink);font-family:var(--font-learn,inherit);font-size:clamp(.85rem,calc(var(--rest)*.14),1.15rem);font-weight:400;line-height:1.1;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff80,0 4px 0 var(--depth)}
 .rest-cell.rest-size-s{--rest:5.5rem}.rest-cell.rest-size-l{--rest:10rem}
-.rest-cell .svg-icon,.rest-cell .svg-icon svg{display:block;width:calc(var(--rest)*.34);height:calc(var(--rest)*.34)}
+.rest-cell .rest-icon{color:var(--accent)}
+.rest-cell .svg-icon,.rest-cell .svg-icon svg{display:block;width:calc(var(--rest)*.3);height:calc(var(--rest)*.3)}
 .rest-cell .rest-icon-on{display:none}.rest-cell.on .rest-icon-on{display:block}.rest-cell.on .rest-icon-off{display:none}
-.rest-cell.on{border-style:solid;border-color:#b45309;background:#fff3d6;color:#7a3b05}
+.rest-cell.on{background:var(--mint,#e3efeb);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent),0 4px 0 var(--depth)}
 .rest-cell.rest-tl{top:12px;left:12px}.rest-cell.rest-tr{top:12px;right:12px}
 .rest-cell.rest-l{top:50%;left:12px;translate:0 -50%}.rest-cell.rest-r{top:50%;right:12px;translate:0 -50%}
-.rest-cell.rest-bl{bottom:12px;left:12px}.rest-cell.rest-br{bottom:12px;right:12px}
+.rest-cell.rest-bl{bottom:16px;left:12px}.rest-cell.rest-br{bottom:16px;right:12px}
+/* The coloured bands keep the full width; only their content leaves room for the cell. */
 .stage.has-rest{--rest-room:calc(7.5rem + 24px)}.stage.has-rest-size-s{--rest-room:calc(5.5rem + 24px)}.stage.has-rest-size-l{--rest-room:calc(10rem + 24px)}
-.stage.has-rest-l,.stage.has-rest-tl,.stage.has-rest-bl{padding-left:var(--rest-room)!important}
-.stage.has-rest-r,.stage.has-rest-tr,.stage.has-rest-br{padding-right:var(--rest-room)!important}
-body.gaze-resting .stage .dwell-ring{display:none}
+.stage.has-rest-l .mentor,.stage.has-rest-tl .mentor,.stage.has-rest-bl .mentor,.stage.has-rest-l .task-band,.stage.has-rest-tl .task-band,.stage.has-rest-bl .task-band,.stage.has-rest-l .controls,.stage.has-rest-tl .controls,.stage.has-rest-bl .controls,.stage.has-rest-l:not(.task-banded) .stage-main,.stage.has-rest-tl:not(.task-banded) .stage-main,.stage.has-rest-bl:not(.task-banded) .stage-main{padding-left:var(--rest-room)!important}
+.stage.has-rest-r .mentor,.stage.has-rest-tr .mentor,.stage.has-rest-br .mentor,.stage.has-rest-r .task-band,.stage.has-rest-tr .task-band,.stage.has-rest-br .task-band,.stage.has-rest-r .controls,.stage.has-rest-tr .controls,.stage.has-rest-br .controls,.stage.has-rest-r:not(.task-banded) .stage-main,.stage.has-rest-tr:not(.task-banded) .stage-main,.stage.has-rest-br:not(.task-banded) .stage-main{padding-right:var(--rest-room)!important}
 body.gaze-resting .stage-main,body.gaze-resting .controls{opacity:.72}
 '''
 # last style sheet of the page, just before the main script
 i = s.rindex('</style>', 0, s.index('<script>'))
 s = s[:i] + CSS + s[i:]
 
+
+
+# ---------- second round (2026-12-18): no spoken option on focus; time indicator as a growing layer ----------
+# The name of an answer option is no longer a focus cue (gaze or scanning); it is only used when the options are named.
+rep(""",'data-cue':it.cueOptions?o.cue||o.value:null},o.node);""", """,'data-name':it.cueOptions?o.cue||o.value:null},o.node);""", 2)
+rep("""await Voice.say([t.dataset.cue||t.dataset.v]);""", """await Voice.say([t.dataset.name||t.dataset.v]);""")
+rep("""  dwellGrace: 0.2, dwellCtl: 0, restCell: false, restPos: "br", restSize: "m",
+};""", """  dwellGrace: 0.2, dwellCtl: 0, restCell: false, restPos: "br", restSize: "m", fillColor: "amber",
+};
+// Colours of the time indicator, taken from the palette of the application.
+const FILL_COLORS = [["amber", "Ámbar", "#c47c06"], ["teal", "Verde azulado", "#17676b"], ["blue", "Azul", "#0a6c8f"], ["green", "Verde", "#24674e"], ["coral", "Coral", "#cd6048"], ["slate", "Gris", "#536a6d"]];
+const fillColor = k => (FILL_COLORS.find(c => c[0] === k) || FILL_COLORS[0])[2];""")
+rep("""  setConfig(c) { this.cfg = { ...ACCESS_DEFAULTS, ...c }; this.setRest(false); },""",
+    """  setConfig(c) { this.cfg = { ...ACCESS_DEFAULTS, ...c }; this.setRest(false); document.documentElement.style.setProperty("--dwell-fill", fillColor(this.cfg.fillColor)); },
+  // Time indicator while scanning: a layer grows from left to right over the focused element (or group) and is complete when the time ends.
+  scanFill(entry, ms) {
+    this.clearScanFill(); if (!entry || !(ms > 0)) return;
+    const hosts = entry.group ? (entry.box ? [entry.box] : entry.group.map(x => x.box).filter(Boolean)) : [entry];
+    for (const host of hosts) {
+      const f = h("span", { class: "dwell-fill scan" }); host.classList.add("fill-host"); host.append(f);
+      f.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: "linear", fill: "forwards" });
+    }
+  },
+  clearScanFill() { document.querySelectorAll(".dwell-fill.scan").forEach(f => { f.parentElement?.classList.remove("fill-host"); f.remove(); }); },""")
+rep("""    this.focusedEl = null; this.root = null; this.entries = []; this.suspended=false;this.pendingWhich=0;this.onEarly=null;""",
+    """    this.clearScanFill();
+    this.focusedEl = null; this.root = null; this.entries = []; this.suspended=false;this.pendingWhich=0;this.onEarly=null;""")
+rep("""    if(this.suspended&&!(e&&!isGroup&&e.hasAttribute("data-rest")))return;""",
+    """    if(this.suspended&&!(e&&!isGroup&&e.hasAttribute("data-rest")))return;
+    this.clearScanFill();""")
+rep("""    const mode=this.cfg.mode;
+    if(mode==="auto"||mode==="step1"){""", """    const mode=this.cfg.mode;
+    if(mode==="auto"||mode==="step1"){
+      this.scanFill(cur,(mode==="auto"?this.cfg.interval:this.cfg.autoSelect)*1000+extra);""")
+rep("""    this.stats.sels++;
+    this.cancelDwell(); clearTimeout(this.timer);""", """    this.stats.sels++;
+    this.cancelDwell(); clearTimeout(this.timer); this.clearScanFill();""")
+rep("""    const ring = h("span", { class: "dwell-ring" }); e.append(ring);
+    const step = () => {
+      if (this.dwellEl !== e) { ring.remove(); return; }
+      const now = performance.now();""", """    const ring = h("span", { class: "dwell-fill" }); e.append(ring);
+    const step = () => {
+      if (this.dwellEl !== e) { ring.remove(); return; }
+      const now = performance.now();""")
+rep("""      const p = Math.min(1, acc / dur); ring.style.setProperty("--p", p);
+      if (p >= 1) { ring.remove(); this.dwellEl = null; this.dwellT = null;""", """      const p = Math.min(1, acc / dur); ring.style.setProperty("--p", p); ring.style.clipPath = "inset(0 " + (100 - p * 100) + "% 0 0)";
+      if (p >= 1) { ring.remove(); this.dwellEl = null; this.dwellT = null;""")
+rep("""this.dwellEl.querySelectorAll(".dwell-ring").forEach(r => r.remove()); this.dwellEl = null; this.dwellOut = 0; },""",
+    """this.dwellEl.querySelectorAll(".dwell-fill").forEach(r => r.remove()); this.dwellEl = null; this.dwellOut = 0; },""")
+rep("""  if (gazeMode(m)) {
+    parts.push(chk("Mostrar una celda de descanso",""", """  if (m === "dwell" || m === "auto" || m === "step1") {
+    const swatch = h("span", { "aria-hidden": "true", style: "display:inline-block;width:72px;height:28px;border-radius:8px;border:1px solid var(--line);background:linear-gradient(90deg," + fillColor(a.fillColor) + "61 60%,#fff 60%)" });
+    parts.push(field("Color del indicador de tiempo", h("span", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, sel(a.fillColor || "amber", FILL_COLORS.map(c => [c[0], c[1]]), v => { set("fillColor", v, "color del indicador de tiempo"); rerender(); }), swatch), m === "dwell" ? "Mientras el alumno mira una celda, una capa semitransparente crece de izquierda a derecha y se completa cuando termina el tiempo de fijación." : "Mientras un elemento está enfocado, una capa semitransparente crece de izquierda a derecha y se completa cuando termina su tiempo."));
+  }
+  if (gazeMode(m)) {
+    parts.push(chk("Mostrar una celda de descanso",""")
+i = s.rindex('</style>', 0, s.index('<script>'))
+s = s[:i] + """.dwell-fill{position:absolute;inset:0;border-radius:inherit;background:var(--dwell-fill,#c47c06);opacity:.38;clip-path:inset(0 100% 0 0);pointer-events:none;z-index:4}
+.fill-host{position:relative}
+""" + s[i:]
 
 open(path, 'w', encoding='utf-8').write(s)
 print('patched', len(s))

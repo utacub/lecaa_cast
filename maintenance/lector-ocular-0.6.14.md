@@ -37,6 +37,17 @@ No s'ha canviat: durant les ajudes després d'un error i durant «Repetir», les
 - En descans, les ajudes i repeticions automàtiques s'ajornen (`schedule`). Registre: esdeveniments `rest` i `rest_end`, i `restMs` a l'ítem.
 - Sense locució nova: la cel·la no té `data-cue` (no cal cap enregistrament).
 - CSS nou al final de l'últim full d'estil: `.rest-cell`, `.stage.has-rest-*`, `body.gaze-resting`.
+- Estil (petició de Marc, 2026-12-18): el botó té l'aspecte dels botons de control (`.ctl`). Les franges de color (`.mentor`, `.task-band`, `.controls`) continuen fins a la vora per sota del botó: l'espai es reserva amb `padding` dins de cada franja, no a `.stage`.
+
+## 4. Les opcions no es diuen en enfocar-les (petició de Marc, 2026-12-18)
+
+Abans, amb mirada o barrit, en enfocar una opció de resposta se'n deia la paraula (`data-cue`), cosa que donava la resposta. Ara les opcions porten `data-name` en lloc de `data-cue`: el nom només es fa servir quan el programa anomena totes les opcions («Nombrar imágenes») i en la confirmació després d'encertar. Els botons de control i les tecles de funció conserven la seva pista auditiva.
+
+## 5. Indicador de temps com a capa que creix (petició de Marc, 2026-12-18)
+
+- Substitueix l'anell de fixació. `span.dwell-fill`: capa semitransparent (opacitat 0,38) que creix d'esquerra a dreta amb `clip-path` i es completa quan s'acaba el temps.
+- Fixació: `startDwell` actualitza `clip-path` a cada fotograma. Barrit automàtic i barrit d'un polsador amb selecció automàtica: `Access.scanFill(entrada, ms)` anima la capa sobre l'element o el grup enfocat durant el seu temps; `clearScanFill()` la treu en canviar de focus, en seleccionar i en `clear()`.
+- Color: `p.access.fillColor`, a triar entre `FILL_COLORS` (ámbar, verde azulado, azul, verde, coral, gris; colors de la paleta de l'aplicació). `Access.setConfig` el posa a la variable CSS `--dwell-fill`. Opció a Accés: «Color del indicador de tiempo» (modes `dwell`, `auto` i `step1`).
 
 ## Comprovacions (Chromium, amb el perfil d'exploració)
 
