@@ -321,5 +321,34 @@ s = s[:i] + """.dwell-fill{position:absolute;inset:0;border-radius:inherit;backg
 .fill-host{position:relative}
 """ + s[i:]
 
+
+# ---------- third round (2026-12-18): selection frame and time layer are optional, alone or together ----------
+# null = default for the access mode: scanning shows the frame only, gaze with dwell shows the layer only.
+rep("""restSize: "m", fillColor: "amber",
+};""", """restSize: "m", fillColor: "amber", frame: null, fill: null,
+};""")
+rep("""  clearScanFill() {""", """  showFrame() { return this.cfg.frame ?? this.cfg.mode !== "dwell"; },
+  showFill() { return this.cfg.fill ?? this.cfg.mode === "dwell"; },
+  clearScanFill() {""")
+rep("""    this.clearScanFill(); if (!entry || !(ms > 0)) return;""", """    this.clearScanFill(); if (!entry || !(ms > 0) || !this.showFill()) return;""")
+rep("""(e.box ? [e.box] : e.group.map(x => x.box).filter(Boolean)).forEach(b => b.classList.add("group-focused")); if (this.cfg.cueAudio""",
+    """if (this.showFrame()) (e.box ? [e.box] : e.group.map(x => x.box).filter(Boolean)).forEach(b => b.classList.add("group-focused")); if (this.cfg.cueAudio""")
+rep("""    this.focusedEl = e; e.classList.add("focused");""", """    this.focusedEl = e; if (this.showFrame()) e.classList.add("focused");""")
+rep("""    const ring = h("span", { class: "dwell-fill" }); e.append(ring);""", """    const ring = h("span", { class: "dwell-fill", hidden: !this.showFill() }); e.append(ring);""")
+rep("""v => { set("mode", v, "mode"); rerender(); })),
+  ];""", """v => { set("mode", v, "mode"); a.frame = null; a.fill = null; rerender(); })),
+  ];
+  // Selection frame and time layer: each can be shown alone or both together; changing the access mode restores its default.
+  const timed = m === "dwell" || m === "auto" || m === "step1";
+  const frameOn = a.frame ?? m !== "dwell", fillOn = timed && (a.fill ?? m === "dwell");""")
+rep("""  if (m === "dwell" || m === "auto" || m === "step1") {
+    const swatch""", """  if (m !== "direct") parts.push(chk("Mostrar el marco de selección en el elemento enfocado", frameOn, v => { set("frame", v, "marco de selección"); if (!v && timed && !fillOn) set("fill", true, "capa de tiempo"); rerender(); }));
+  if (timed) parts.push(chk("Mostrar el tiempo con una capa semitransparente que crece de izquierda a derecha", fillOn, v => { set("fill", v, "capa de tiempo"); if (!v && !frameOn) set("frame", true, "marco de selección"); rerender(); }));
+  if (m !== "direct") parts.push(h("p", { class: "muted", style: "font-size:13px;margin:0" }, "Se pueden mostrar por separado o juntos. Por defecto, el barrido muestra solo el marco y la mirada con tiempo de fijación solo la capa."));
+  if (fillOn) {
+    const swatch""")
+rep(""".dwell-fill{position:absolute;""", """.dwell-fill[hidden]{display:none}
+.dwell-fill{position:absolute;""")
+
 open(path, 'w', encoding='utf-8').write(s)
 print('patched', len(s))

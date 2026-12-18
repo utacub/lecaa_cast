@@ -49,6 +49,12 @@ Abans, amb mirada o barrit, en enfocar una opció de resposta se'n deia la parau
 - Fixació: `startDwell` actualitza `clip-path` a cada fotograma. Barrit automàtic i barrit d'un polsador amb selecció automàtica: `Access.scanFill(entrada, ms)` anima la capa sobre l'element o el grup enfocat durant el seu temps; `clearScanFill()` la treu en canviar de focus, en seleccionar i en `clear()`.
 - Color: `p.access.fillColor`, a triar entre `FILL_COLORS` (ámbar, verde azulado, azul, verde, coral, gris; colors de la paleta de l'aplicació). `Access.setConfig` el posa a la variable CSS `--dwell-fill`. Opció a Accés: «Color del indicador de tiempo» (modes `dwell`, `auto` i `step1`).
 
+## 6. Marc de selecció i capa de temps opcionals (petició de Marc, 2026-12-18)
+
+- `p.access.frame` i `p.access.fill`: `null` = valor per defecte del mode. `Access.showFrame()` = `cfg.frame ?? mode !== "dwell"`; `Access.showFill()` = `cfg.fill ?? mode === "dwell"`. Per defecte, doncs: barrit, només el marc; mirada amb fixació, només la capa; mirada amb polsador, el marc.
+- `setFocus` només posa les classes `focused` i `group-focused` si `showFrame()`; `scanFill` i `startDwell` només mostren la capa si `showFill()`.
+- A Accés: dues caselles («Mostrar el marco de selección…», «Mostrar el tiempo con una capa semitransparente…»). Es poden activar per separat o juntes; en desactivar l'última, s'activa l'altra perquè sempre quedi un indicador. En canviar de mode d'accés, totes dues tornen al valor per defecte del mode nou. El color només es mostra si la capa és activa.
+
 ## Comprovacions (Chromium, amb el perfil d'exploració)
 
 Resposta anticipada correcta i incorrecta amb selecció directa; espera obligada; fixació amb sortida breu i llarga de la cel·la; fixació que comença amb la mirada ja a sobre quan acaba la locució; barrit automàtic i de dos polsadors durant la presentació; pausa durant la presentació; les cinc activitats; cel·la de descans amb fixació i amb polsador; 21 combinacions de posició, mida i activitat a 1024 × 768, 1366 × 768 i 768 × 1024 sense solapaments ni desbordaments. La mirada s'ha simulat amb el ratolí: falta provar-ho amb un lector ocular i amb polsadors reals.

@@ -1,10 +1,10 @@
 'use strict';
 // maintenance/update-sw.py rewrites CACHE and APP_BYTES on every deployment that changes a shell file.
 const PREFIX = 'lecaa-cast-';
-const CACHE = PREFIX + '0.6.14-95d13daa';
+const CACHE = PREFIX + '0.6.14-30c45d32';
 const ROOT = '/lecaa_cast/';
 // index.html holds the whole programme: every image, audio, video and font is embedded in it.
-const APP_BYTES = 96368527;
+const APP_BYTES = 96369796;
 const SHELL = [ROOT, ROOT + 'pwa.js', ROOT + 'manifest.webmanifest', ROOT + 'icons/icon-192.png', ROOT + 'icons/icon-512.png', ROOT + 'icons/maskable-512.png', ROOT + 'icons/apple-touch-icon.png'];
 
 async function tell(message) {

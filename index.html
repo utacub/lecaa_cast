@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-z9Kwa6+H0DPxn/TrR+cAiMPWTXh9p/u9yZlKun4CSSk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; frame-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hMn9tRyE+wd8XQIEzjOYrQYO866tRUVRZ1AEEzKMKVk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; frame-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="lecaa-revision" content="2026-12-18-cast-0.6.14">
 <title>LECAA CAST · 0.6.14</title>
@@ -737,6 +737,7 @@ button:disabled>*{opacity:1}
 .stage.has-rest-l .mentor,.stage.has-rest-tl .mentor,.stage.has-rest-bl .mentor,.stage.has-rest-l .task-band,.stage.has-rest-tl .task-band,.stage.has-rest-bl .task-band,.stage.has-rest-l .controls,.stage.has-rest-tl .controls,.stage.has-rest-bl .controls,.stage.has-rest-l:not(.task-banded) .stage-main,.stage.has-rest-tl:not(.task-banded) .stage-main,.stage.has-rest-bl:not(.task-banded) .stage-main{padding-left:var(--rest-room)!important}
 .stage.has-rest-r .mentor,.stage.has-rest-tr .mentor,.stage.has-rest-br .mentor,.stage.has-rest-r .task-band,.stage.has-rest-tr .task-band,.stage.has-rest-br .task-band,.stage.has-rest-r .controls,.stage.has-rest-tr .controls,.stage.has-rest-br .controls,.stage.has-rest-r:not(.task-banded) .stage-main,.stage.has-rest-tr:not(.task-banded) .stage-main,.stage.has-rest-br:not(.task-banded) .stage-main{padding-right:var(--rest-room)!important}
 body.gaze-resting .stage-main,body.gaze-resting .controls{opacity:.72}
+.dwell-fill[hidden]{display:none}
 .dwell-fill{position:absolute;inset:0;border-radius:inherit;background:var(--dwell-fill,#c47c06);opacity:.38;clip-path:inset(0 100% 0 0);pointer-events:none;z-index:4}
 .fill-host{position:relative}
 </style>
@@ -937,7 +938,7 @@ const ACCESS_DEFAULTS = {
   interval: 2.0, firstExtra: 1.0, cycles: 2, minPress: 0, lockout: 0.3, autoSelect: 2.5,
   key1: " ", key2: "Enter", clickAsSwitch: false, cueAudio: true,
   // 0.6.14 gaze access: tolerance when the gaze leaves a cell, own dwell time for the control buttons (0 = same), rest cell.
-  dwellGrace: 0.2, dwellCtl: 0, restCell: false, restPos: "br", restSize: "m", fillColor: "amber",
+  dwellGrace: 0.2, dwellCtl: 0, restCell: false, restPos: "br", restSize: "m", fillColor: "amber", frame: null, fill: null,
 };
 // Colours of the time indicator, taken from the palette of the application.
 const FILL_COLORS = [["amber", "Ámbar", "#c47c06"], ["teal", "Verde azulado", "#17676b"], ["blue", "Azul", "#0a6c8f"], ["green", "Verde", "#24674e"], ["coral", "Coral", "#cd6048"], ["slate", "Gris", "#536a6d"]];
@@ -960,13 +961,15 @@ const Access = {
   setConfig(c) { this.cfg = { ...ACCESS_DEFAULTS, ...c }; this.setRest(false); document.documentElement.style.setProperty("--dwell-fill", fillColor(this.cfg.fillColor)); },
   // Time indicator while scanning: a layer grows from left to right over the focused element (or group) and is complete when the time ends.
   scanFill(entry, ms) {
-    this.clearScanFill(); if (!entry || !(ms > 0)) return;
+    this.clearScanFill(); if (!entry || !(ms > 0) || !this.showFill()) return;
     const hosts = entry.group ? (entry.box ? [entry.box] : entry.group.map(x => x.box).filter(Boolean)) : [entry];
     for (const host of hosts) {
       const f = h("span", { class: "dwell-fill scan" }); host.classList.add("fill-host"); host.append(f);
       f.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: "linear", fill: "forwards" });
     }
   },
+  showFrame() { return this.cfg.frame ?? this.cfg.mode !== "dwell"; },
+  showFill() { return this.cfg.fill ?? this.cfg.mode === "dwell"; },
   clearScanFill() { document.querySelectorAll(".dwell-fill.scan").forEach(f => { f.parentElement?.classList.remove("fill-host"); f.remove(); }); },
   isScan() { return ["auto", "step1", "step2"].includes(this.cfg.mode); },
   // Build the scan order: ungrouped items one by one, then each data-group as one entry.
@@ -1058,8 +1061,8 @@ const Access = {
     if (this.focusedEl) this.focusedEl.classList.remove("focused");
     this.focusedEl = null;
     if (!e) return;
-    if (isGroup) { const lead = e.lead || e.group[0]; (e.box ? [e.box] : e.group.map(x => x.box).filter(Boolean)).forEach(b => b.classList.add("group-focused")); if (this.cfg.cueAudio && this.onCue && lead.dataset.groupcue) return this.onCue(lead.dataset.groupcue); return; }
-    this.focusedEl = e; e.classList.add("focused");
+    if (isGroup) { const lead = e.lead || e.group[0]; if (this.showFrame()) (e.box ? [e.box] : e.group.map(x => x.box).filter(Boolean)).forEach(b => b.classList.add("group-focused")); if (this.cfg.cueAudio && this.onCue && lead.dataset.groupcue) return this.onCue(lead.dataset.groupcue); return; }
+    this.focusedEl = e; if (this.showFrame()) e.classList.add("focused");
     if (this.cfg.cueAudio && this.onCue && e.dataset.cue) return this.onCue(e.dataset.cue);
   },
   current() { const list = this.level ? this.level.group : this.entries; return list[this.idx]; },
@@ -1073,7 +1076,7 @@ const Access = {
     // Only the time spent inside the cell counts; the control buttons can have their own dwell time.
     const dur = ((e.classList.contains("ctl") && this.cfg.dwellCtl) || this.cfg.dwell) * 1000, grace = (this.cfg.dwellGrace || 0) * 1000;
     let acc = 0, last = performance.now();
-    const ring = h("span", { class: "dwell-fill" }); e.append(ring);
+    const ring = h("span", { class: "dwell-fill", hidden: !this.showFill() }); e.append(ring);
     const step = () => {
       if (this.dwellEl !== e) { ring.remove(); return; }
       const now = performance.now();
@@ -1755,12 +1758,18 @@ function accessView(p, rerender) {
   const keyName = k => k === " " ? "Espacio" : k;
   const keyInput = (k) => { const b = h("button", { class: "btn ghost small", type: "button" }, keyName(a[k])); b.onclick = () => { b.textContent = "Pulsa el pulsador…"; const f = ev => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener("keydown", f, true); set(k, ev.key, k === "key1" ? "tecla del pulsador 1" : "tecla del pulsador 2"); b.textContent = keyName(ev.key); }; document.addEventListener("keydown", f, true); }; return b; };
   const parts = [
-    field("Cómo accede el alumno", sel(m, Object.entries(MODE_NAMES), v => { set("mode", v, "mode"); rerender(); })),
+    field("Cómo accede el alumno", sel(m, Object.entries(MODE_NAMES), v => { set("mode", v, "mode"); a.frame = null; a.fill = null; rerender(); })),
   ];
+  // Selection frame and time layer: each can be shown alone or both together; changing the access mode restores its default.
+  const timed = m === "dwell" || m === "auto" || m === "step1";
+  const frameOn = a.frame ?? m !== "dwell", fillOn = timed && (a.fill ?? m === "dwell");
   if (m === "dwell") parts.push(field("Tiempo de fijación (segundos)", num(a.dwell, 0.3, 5, 0.1, v => set("dwell", v, "tiempo de fijación")), "Cuánto tiempo debe mirar un elemento para seleccionarlo."));
   if (m === "dwell") parts.push(field("Margen al salir de la celda (segundos)", num(a.dwellGrace ?? 0.2, 0, 1, 0.05, v => set("dwellGrace", v, "margen al salir de la celda")), "Si la mirada sale un instante de la celda y vuelve dentro de este tiempo, la fijación continúa donde estaba. 0 = sin margen."));
   if (m === "dwell") parts.push(field("Tiempo de fijación en los botones de control (segundos)", num(a.dwellCtl || 0, 0, 5, 0.1, v => set("dwellCtl", v, "tiempo de fijación en los botones de control")), "Para «Repetir», «Pausa», «Ayuda» y «Terminar». 0 = el mismo tiempo que en las respuestas."));
-  if (m === "dwell" || m === "auto" || m === "step1") {
+  if (m !== "direct") parts.push(chk("Mostrar el marco de selección en el elemento enfocado", frameOn, v => { set("frame", v, "marco de selección"); if (!v && timed && !fillOn) set("fill", true, "capa de tiempo"); rerender(); }));
+  if (timed) parts.push(chk("Mostrar el tiempo con una capa semitransparente que crece de izquierda a derecha", fillOn, v => { set("fill", v, "capa de tiempo"); if (!v && !frameOn) set("frame", true, "marco de selección"); rerender(); }));
+  if (m !== "direct") parts.push(h("p", { class: "muted", style: "font-size:13px;margin:0" }, "Se pueden mostrar por separado o juntos. Por defecto, el barrido muestra solo el marco y la mirada con tiempo de fijación solo la capa."));
+  if (fillOn) {
     const swatch = h("span", { "aria-hidden": "true", style: "display:inline-block;width:72px;height:28px;border-radius:8px;border:1px solid var(--line);background:linear-gradient(90deg," + fillColor(a.fillColor) + "61 60%,#fff 60%)" });
     parts.push(field("Color del indicador de tiempo", h("span", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, sel(a.fillColor || "amber", FILL_COLORS.map(c => [c[0], c[1]]), v => { set("fillColor", v, "color del indicador de tiempo"); rerender(); }), swatch), m === "dwell" ? "Mientras el alumno mira una celda, una capa semitransparente crece de izquierda a derecha y se completa cuando termina el tiempo de fijación." : "Mientras un elemento está enfocado, una capa semitransparente crece de izquierda a derecha y se completa cuando termina su tiempo."));
   }
