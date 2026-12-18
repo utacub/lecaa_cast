@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hMn9tRyE+wd8XQIEzjOYrQYO866tRUVRZ1AEEzKMKVk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; frame-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2Q3m7sm9aLD+BKU81coAvs5OwANk0B8ANo68sjUbiQk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; frame-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="lecaa-revision" content="2026-12-18-cast-0.6.14">
-<title>LECAA CAST · 0.6.14</title>
+<meta name="lecaa-revision" content="2026-12-18-cast-0.6.15">
+<title>LECAA CAST · 0.6.15</title>
 <meta name="description" content="Aplicación para practicar lectura y escritura en castellano, pensada para alumnos que utilizan CAA">
 
 
@@ -734,8 +734,18 @@ button:disabled>*{opacity:1}
 .rest-cell.rest-bl{bottom:16px;left:12px}.rest-cell.rest-br{bottom:16px;right:12px}
 /* The coloured bands keep the full width; only their content leaves room for the cell. */
 .stage.has-rest{--rest-room:calc(7.5rem + 24px)}.stage.has-rest-size-s{--rest-room:calc(5.5rem + 24px)}.stage.has-rest-size-l{--rest-room:calc(10rem + 24px)}
-.stage.has-rest-l .mentor,.stage.has-rest-tl .mentor,.stage.has-rest-bl .mentor,.stage.has-rest-l .task-band,.stage.has-rest-tl .task-band,.stage.has-rest-bl .task-band,.stage.has-rest-l .controls,.stage.has-rest-tl .controls,.stage.has-rest-bl .controls,.stage.has-rest-l:not(.task-banded) .stage-main,.stage.has-rest-tl:not(.task-banded) .stage-main,.stage.has-rest-bl:not(.task-banded) .stage-main{padding-left:var(--rest-room)!important}
-.stage.has-rest-r .mentor,.stage.has-rest-tr .mentor,.stage.has-rest-br .mentor,.stage.has-rest-r .task-band,.stage.has-rest-tr .task-band,.stage.has-rest-br .task-band,.stage.has-rest-r .controls,.stage.has-rest-tr .controls,.stage.has-rest-br .controls,.stage.has-rest-r:not(.task-banded) .stage-main,.stage.has-rest-tr:not(.task-banded) .stage-main,.stage.has-rest-br:not(.task-banded) .stage-main{padding-right:var(--rest-room)!important}
+.stage.has-rest-l .task-band,.stage.has-rest-tl .mentor,.stage.has-rest-tl .task-band,.stage.has-rest-bl .controls,.stage.has-rest-bl.has-rest-size-l .task-band,.stage.has-rest-l:not(.task-banded) .stage-main,.stage.has-rest-tl:not(.task-banded) .stage-main,.stage.has-rest-bl:not(.task-banded) .stage-main{padding-left:var(--rest-room)!important}
+.stage.has-rest-r .task-band,.stage.has-rest-tr .mentor,.stage.has-rest-tr .task-band,.stage.has-rest-br .controls,.stage.has-rest-br.has-rest-size-l .task-band,.stage.has-rest-r:not(.task-banded) .stage-main,.stage.has-rest-tr:not(.task-banded) .stage-main,.stage.has-rest-br:not(.task-banded) .stage-main{padding-right:var(--rest-room)!important}
+/* CAST 0.6.15: larger writing keys with gaze access. */
+.stage.gaze-access .writing-main .kbd:not(.fk-kbd){width:100%}
+.stage.gaze-access .writing-main .kbd:not(.fk-kbd) .krow{flex-wrap:wrap;justify-content:center;gap:14px}
+.stage.gaze-access .writing-main .kbd:not(.fk-kbd) .krow{--n:4}
+.stage.gaze-access .writing-main .krow:has(>.key:nth-child(5)){--n:5}.stage.gaze-access .writing-main .krow:has(>.key:nth-child(6)){--n:6}.stage.gaze-access .writing-main .krow:has(>.key:nth-child(7)){--n:7}.stage.gaze-access .writing-main .krow:has(>.key:nth-child(8)){--n:8}
+.stage.gaze-access .writing-main .kbd:not(.fk-kbd) .key{--gk:clamp(min(88px,11.5vh),min(calc((100cqw - (var(--n) - 1)*14px - 8px)/var(--n)),15vh),128px);width:var(--gk);min-width:var(--gk);height:var(--gk);font-size:calc(var(--gk)*.52);padding:0}
+.stage.gaze-access .task-band:has(.fk-kbd){grid-template-columns:minmax(0,1fr);padding-left:clamp(14px,3vw,48px)}
+.stage.gaze-access .task-band:has(.fk-kbd)>.task-identity{display:none}
+@supports (width:1cqw){.stage.gaze-access .fk-kbd{--fk-key:min(88px,calc((100cqw - 90px)/10.75))}}
+.stage.gaze-access .writing-main .fk-kbd .key{height:clamp(46px,8.6vh,80px);font-size:clamp(1.4rem,4.6vh,2.5rem)}
 body.gaze-resting .stage-main,body.gaze-resting .controls{opacity:.72}
 .dwell-fill[hidden]{display:none}
 .dwell-fill{position:absolute;inset:0;border-radius:inherit;background:var(--dwell-fill,#c47c06);opacity:.38;clip-path:inset(0 100% 0 0);pointer-events:none;z-index:4}
@@ -936,9 +946,9 @@ const ACCESS_DEFAULTS = {
   mode: "direct",          // direct | dwell | dwellswitch | auto | step1 | step2
   dwell: 1.0, postSelect: 1.0,
   interval: 2.0, firstExtra: 1.0, cycles: 2, minPress: 0, lockout: 0.3, autoSelect: 2.5,
-  key1: " ", key2: "Enter", clickAsSwitch: false, cueAudio: true,
+  key1: " ", key2: "Enter", clickAsSwitch: false, cueAudio: false,
   // 0.6.14 gaze access: tolerance when the gaze leaves a cell, own dwell time for the control buttons (0 = same), rest cell.
-  dwellGrace: 0.2, dwellCtl: 0, restCell: false, restPos: "br", restSize: "m", fillColor: "amber", frame: null, fill: null,
+  dwellGrace: 0.2, dwellCtl: 0, restCell: null, restPos: "br", restSize: "m", fillColor: "amber", frame: null, fill: null,
 };
 // Colours of the time indicator, taken from the palette of the application.
 const FILL_COLORS = [["amber", "Ámbar", "#c47c06"], ["teal", "Verde azulado", "#17676b"], ["blue", "Azul", "#0a6c8f"], ["green", "Verde", "#24674e"], ["coral", "Coral", "#cd6048"], ["slate", "Gris", "#536a6d"]];
@@ -1071,7 +1081,7 @@ const Access = {
   startDwell(e) {
     const rest = e.hasAttribute("data-rest");
     if (this.dwellEl === e) { this.dwellOut = 0; return; } // the gaze came back within the tolerance
-    this.cancelDwell(); if (!rest && (this.locked || this.suspended || this.resting)) return;
+    this.cancelDwell(); if (!rest && (this.locked || this.suspended || this.resting || this.cellLocked(e))) return;
     this.dwellEl = e; this.dwellOut = 0;
     // Only the time spent inside the cell counts; the control buttons can have their own dwell time.
     const dur = ((e.classList.contains("ctl") && this.cfg.dwellCtl) || this.cfg.dwell) * 1000, grace = (this.cfg.dwellGrace || 0) * 1000;
@@ -1149,7 +1159,7 @@ const Access = {
     if (this.suspended && this.onEarly && !this.locked) { this.lastPress = now; this.onEarly(which); return; }
     if (this.locked || this.suspended) return;
     this.lastPress = now;
-    if (m === "dwellswitch") { if (this.focusedEl) this.select(this.focusedEl); return; }
+    if (m === "dwellswitch") { if (this.focusedEl && !this.cellLocked(this.focusedEl)) this.select(this.focusedEl); return; }
     if (m === "auto") {
       if (this.stopped || this.idx < 0) { this.stopped = false; this.idx = -1; this.cycle = 0; this.advance(true); return; }
       this.choose(); return;
@@ -1160,14 +1170,22 @@ const Access = {
       else if (this.idx >= 0) this.choose();
     }
   },
+  cellLocked(e) { return this.lockEl === e && performance.now() < this.lockElUntil; },
   select(e) {
-    if (this.locked || this.suspended || this.resting || !e || e.disabled) return;
+    if (this.locked || this.suspended || this.resting || !e || e.disabled || this.cellLocked(e)) return;
     this.stats.sels++;
     this.cancelDwell(); clearTimeout(this.timer); this.clearScanFill();
-    this.locked = true;
     const wait = Math.max(150, this.cfg.postSelect * 1000);
     clearTimeout(this.lockTimer);
-    this.lockTimer = setTimeout(() => { this.locked = false; }, this.cfg.mode === "direct" ? Math.min(wait, 400) : wait);
+    if (gazeMode(this.cfg.mode)) {
+      // The other cells can be selected at once; if the gaze stays on this one, its dwell starts again when the pause ends.
+      this.lockEl = e; this.lockElUntil = performance.now() + wait;
+      clearTimeout(this.cellTimer);
+      this.cellTimer = setTimeout(() => { if (this.cfg.mode === "dwell" && this.hoverEl === e && this.root && this.root.contains(e) && this.dwellEl !== e) this.startDwell(e); }, wait + 20);
+    } else {
+      this.locked = true;
+      this.lockTimer = setTimeout(() => { this.locked = false; }, this.cfg.mode === "direct" ? Math.min(wait, 400) : wait);
+    }
     const act = e._act; if (act) act(e);
   },
   // After a selection that keeps the same screen (keyboards), restart scanning from the top.
@@ -1267,7 +1285,7 @@ function stageShell() {
 // Rest cell for gaze access (0.6.14). Position and size are chosen by the adult in the Access tab.
 function restCell(p) {
   const a = p.access || {};
-  if (!a.restCell || !gazeMode(a.mode)) return null;
+  if (!(a.restCell ?? true) || !gazeMode(a.mode)) return null;
   const pos = REST_POSITIONS.some(x => x[0] === a.restPos) ? a.restPos : "br", size = REST_SIZES.some(x => x[0] === a.restSize) ? a.restSize : "m";
   return h("button", { class: "rest-cell rest-" + pos + " rest-size-" + size, type: "button", "data-rest": "", "data-pos": pos, "data-size": size, "aria-pressed": "false", "aria-label": "Celda de descanso: pausa o reanuda la selección con la mirada" },
     h("span", { class: "rest-icon rest-icon-off", "aria-hidden": "true" }, icon("pause")), h("span", { class: "rest-icon rest-icon-on", "aria-hidden": "true" }, icon("play")), h("span", { class: "rest-label" }, "Descanso"));
@@ -1758,7 +1776,7 @@ function accessView(p, rerender) {
   const keyName = k => k === " " ? "Espacio" : k;
   const keyInput = (k) => { const b = h("button", { class: "btn ghost small", type: "button" }, keyName(a[k])); b.onclick = () => { b.textContent = "Pulsa el pulsador…"; const f = ev => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener("keydown", f, true); set(k, ev.key, k === "key1" ? "tecla del pulsador 1" : "tecla del pulsador 2"); b.textContent = keyName(ev.key); }; document.addEventListener("keydown", f, true); }; return b; };
   const parts = [
-    field("Cómo accede el alumno", sel(m, Object.entries(MODE_NAMES), v => { set("mode", v, "mode"); a.frame = null; a.fill = null; rerender(); })),
+    field("Cómo accede el alumno", sel(m, Object.entries(MODE_NAMES), v => { set("mode", v, "mode"); a.frame = null; a.fill = null; if (gazeMode(v)) a.restCell = null; rerender(); })),
   ];
   // Selection frame and time layer: each can be shown alone or both together; changing the access mode restores its default.
   const timed = m === "dwell" || m === "auto" || m === "step1";
@@ -1774,9 +1792,9 @@ function accessView(p, rerender) {
     parts.push(field("Color del indicador de tiempo", h("span", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, sel(a.fillColor || "amber", FILL_COLORS.map(c => [c[0], c[1]]), v => { set("fillColor", v, "color del indicador de tiempo"); rerender(); }), swatch), m === "dwell" ? "Mientras el alumno mira una celda, una capa semitransparente crece de izquierda a derecha y se completa cuando termina el tiempo de fijación." : "Mientras un elemento está enfocado, una capa semitransparente crece de izquierda a derecha y se completa cuando termina su tiempo."));
   }
   if (gazeMode(m)) {
-    parts.push(chk("Mostrar una celda de descanso", !!a.restCell, v => { set("restCell", v, "celda de descanso"); rerender(); }));
+    parts.push(chk("Mostrar una celda de descanso", a.restCell ?? true, v => { set("restCell", v, "celda de descanso"); rerender(); }));
     parts.push(h("p", { class: "muted", style: "font-size:13px;margin:0" }, m === "dwell" ? "Cuando el alumno fija la mirada en la celda de descanso, la mirada deja de seleccionar y puede mirar la pantalla con calma. Para continuar, vuelve a fijar la mirada en la celda." : "Cuando el alumno mira la celda de descanso y pulsa, la mirada deja de enfocar y el pulsador deja de seleccionar. Para continuar, vuelve a mirar la celda y pulsa."));
-    if (a.restCell) {
+    if (a.restCell ?? true) {
       parts.push(field("Posición de la celda de descanso", sel(a.restPos || "br", REST_POSITIONS, v => set("restPos", v, "posición de la celda de descanso"))));
       parts.push(field("Tamaño de la celda de descanso", sel(a.restSize || "m", REST_SIZES, v => set("restSize", v, "tamaño de la celda de descanso"))));
     }
@@ -1790,10 +1808,13 @@ function accessView(p, rerender) {
     parts.push(field("Tiempo sin aceptar pulsaciones después de una pulsación (segundos)", num(a.lockout, 0, 3, 0.05, v => set("lockout", v, "bloqueo entre pulsaciones")), "Evita pulsaciones dobles."));
     parts.push(h("div", { class: "row" }, h("span", {}, "Tecla del pulsador 1:"), keyInput("key1"), m === "step2" ? h("span", {}, "Pulsador 2 (seleccionar):") : null, m === "step2" ? keyInput("key2") : null));
     parts.push(chk("Un clic o toque en la pantalla también cuenta como pulsador (clic derecho = pulsador 2)", a.clickAsSwitch, v => set("clickAsSwitch", v, "clic como pulsador")));
+  }
+  if (m !== "direct") {
     parts.push(chk("Pista auditiva al enfocar cada elemento", a.cueAudio, v => set("cueAudio", v, "pista auditiva")));
+    parts.push(h("p", { class: "muted", style: "font-size:13px;margin:0" }, "Desactivada: no se dice nada hasta que el alumno selecciona. Activada: al enfocar una opción o un botón, con el barrido o con la mirada, se dice su nombre."));
   }
   if (m === "dwellswitch") parts.push(h("div", { class: "row" }, h("span", {}, "Tecla del pulsador:"), keyInput("key1")));
-  if (m !== "direct") parts.push(field("Pausa después de seleccionar (segundos)", num(a.postSelect, 0.2, 5, 0.1, v => set("postSelect", v, "pausa después de seleccionar")), "Tiempo durante el que no se puede volver a seleccionar nada."));
+  if (m !== "direct") parts.push(field("Pausa después de seleccionar (segundos)", num(a.postSelect, 0.2, 5, 0.1, v => set("postSelect", v, "pausa después de seleccionar")), gazeMode(m) ? "Tiempo durante el que no se puede volver a seleccionar la misma celda. Las demás celdas se pueden seleccionar enseguida." : "Tiempo durante el que no se puede volver a seleccionar nada."));
   // Try-out area
   const tryBox = h("div", { class: "card stack" }, h("h3", {}, "Prueba"), h("p", { class: "muted" }, "Prueba aquí la configuración antes de empezar una sesión."));
   const out = h("p", { "aria-live": "polite" }, " ");
@@ -2049,6 +2070,7 @@ function mountStage(nodes,taskType=null){
  if(stage.classList.contains('welcome')){stage.style.setProperty('--classroom-image','url("'+CLASSROOM_ART+'")');for(const b of stage.querySelectorAll('.guide-bubble')){const img=b.querySelector('img');if(img)img.src=GUIDE_CUTOUTS[b.dataset.guide]||img.src;}}else stage.style.removeProperty('--classroom-image');
  for(const n of (main.querySelector('.task-content')||main).children){if(!n.classList.contains('mentor'))n.classList.add('task-arrival');}
  Access.locked=false;clearTimeout(Access.lockTimer);Access.stats={sels:0,cycles:0};
+ stage.classList.toggle('gaze-access',gazeMode(S.p.access.mode));
  Access.setRest(false);stage.querySelector(':scope>[data-rest]')?.remove();stage.classList.remove(...[...stage.classList].filter(c=>c.startsWith('has-rest')));
  const rest=restCell(S.p);if(rest){stage.append(rest);stage.classList.add('has-rest','has-rest-'+rest.dataset.pos,'has-rest-size-'+rest.dataset.size);}
  return{stage,main,ctl};
@@ -2755,7 +2777,7 @@ function showLECAAGuide(){
 
 
 /* LECAA CAST 0.1 — closed Spanish content and separate learner records. */
-const CAST_VERSION='0.6.14',CAST_ROWS=Object.values(CAST_DATA.corpus);
+const CAST_VERSION='0.6.15',CAST_ROWS=Object.values(CAST_DATA.corpus);
 const CAST_G=n=>'K'+String(n).padStart(2,'0');
 const CAST_PHONE=g=>CAST_DATA.phones[LETTER_ORDER.indexOf(g)];
 const CAST_EXCLUDED=p=>new Set([...(p.plan.excluded||[]),guideWord(p)].filter(Boolean));
@@ -3049,7 +3071,7 @@ function castTrial(it,writing){return new Promise(resolve=>{
   fkRender();
  }else{
   const ans=h('div',{class:'answers'});
-  it.options.forEach((o,i)=>{const t=h('button',{class:'tile'+(o.cls?' '+o.cls:''),'data-sel':'','data-v':o.value,'aria-label':it.cueOptions?o.cue||o.value:'Opción '+(i+1),'data-name':it.cueOptions?o.cue||o.value:null},o.node);t._act=()=>choose(o.value,t);tiles.push(t);ans.append(t);});nodes.push(ans);
+  it.options.forEach((o,i)=>{const t=h('button',{class:'tile'+(o.cls?' '+o.cls:''),'data-sel':'','data-v':o.value,'aria-label':it.cueOptions?o.cue||o.value:'Opción '+(i+1),'data-name':it.cueOptions?o.cue||o.value:null,'data-cue':it.cueOptions?o.cue||o.value:null},o.node);t._act=()=>choose(o.value,t);tiles.push(t);ans.append(t);});nodes.push(ans);
  }
  function fkSwitchButton(){
   const b=h('button',{class:'key fn fk-toggle','data-sel':'','data-group':'k2','aria-pressed':'false'},h('span',{class:'fk-switch','aria-hidden':'true'},h('span',{class:'fk-knob'})),h('span',{class:'fk-label'}));
@@ -3083,7 +3105,7 @@ function castTrial(it,writing){return new Promise(resolve=>{
    }else{
     slots=null;fkField.replaceChildren();
     const ans=h('div',{class:'answers'});
-    it.options.forEach((o,i)=>{const t=h('button',{class:'tile'+(o.cls?' '+o.cls:''),'data-sel':'','data-v':o.value,'aria-label':it.cueOptions?o.cue||o.value:'Opción '+(i+1),'data-name':it.cueOptions?o.cue||o.value:null},o.node);t._act=()=>choose(o.value,t);tiles.push(t);ans.append(t);});
+    it.options.forEach((o,i)=>{const t=h('button',{class:'tile'+(o.cls?' '+o.cls:''),'data-sel':'','data-v':o.value,'aria-label':it.cueOptions?o.cue||o.value:'Opción '+(i+1),'data-name':it.cueOptions?o.cue||o.value:null,'data-cue':it.cueOptions?o.cue||o.value:null},o.node);t._act=()=>choose(o.value,t);tiles.push(t);ans.append(t);});
     fkArea.replaceChildren(ans);fkActions.replaceChildren(fkToggle);
    }
    fkArea.closest('.stage')?.classList.toggle('build-stage',showFull);
@@ -3214,7 +3236,7 @@ runChoice=it=>castTrial(it,false);runBuild=it=>castTrial(it,true);
 /* Spanish adult controls, per-word support and pending female/male recordings. */
 const castBaseIllustration=illustratedWord,castAdaptedImages=new Map();
 illustratedWord=function(word,p=S?.p||CUR){const item=ARASAAC_WORDS[word],presentation=item?.presentation;if(illustrationStyle(p)!=='arasaac'||!presentation?.required)return castBaseIllustration(word,p);if(!castAdaptedImages.has(word)){const c=presentation.crop||{x:0,y:0,width:500,height:500},masks=(presentation.masks||[]).map(m=>m.type==='polygon'?`<polygon points="${m.points}" fill="${m.fill||'#fff'}"/>`:`<rect x="${m.x}" y="${m.y}" width="${m.width}" height="${m.height}" fill="${m.fill||'#fff'}"/>`).join('');const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${c.x} ${c.y} ${c.width} ${c.height}" width="500" height="500"><image width="500" height="500" xlink:href="${ARASAAC_IMAGES[item.id]}"/>${masks}</svg>`;castAdaptedImages.set(word,'data:image/svg+xml;base64,'+btoa(svg));}return h('img',{src:castAdaptedImages.get(word),alt:word,draggable:'false','data-image-style':'arasaac','data-word':word,'data-arasaac-id':item.id,'data-adapted':'true'});};
-const castFooter=footer;footer=function(){const f=castFooter(),revision=f.querySelector('.app-revision');if(revision){revision.textContent='Sencillas · Detalladas · ARASAAC · LECAA CAST 0.6.14';revision.dataset.lecaaRevision='cast-0.6.14';}return f;};
+const castFooter=footer;footer=function(){const f=castFooter(),revision=f.querySelector('.app-revision');if(revision){revision.textContent='Sencillas · Detalladas · ARASAAC · LECAA CAST 0.6.15';revision.dataset.lecaaRevision='cast-0.6.15';}return f;};
 const castCredits=showCredits;showCredits=function(){castCredits();const body=[...document.querySelectorAll('.credits-modal .local-dialog-body,.credits-modal')].find(n=>n.classList.contains('local-dialog-body'))||document.querySelector('.credits-modal .local-dialog-body')||document.querySelector('.credits-modal');if(!body)return;const material=body.querySelectorAll('.credit-license').item(3)?.querySelector('p');if(material)material.textContent='Esta versión reutiliza la arquitectura, la marca, los logotipos y las animaciones de la versión en catalán de LECAA y adapta el contenido al castellano. Las locuciones son voces sintéticas generadas con ElevenLabs.';const variants=Object.entries(ARASAAC_WORDS).filter(([,x])=>x.semanticVariant),adaptations=Object.entries(ARASAAC_WORDS).filter(([,x])=>x.presentation?.required);body.append(h('section',{class:'credits-section stack'},h('h3',{},'Adaptación visual al castellano'),h('p',{},'Los pictogramas proceden del portal oficial ARASAAC. Los originales incorporados se conservan; los encuadres y las ocultaciones de texto se aplican al mostrarlos.'),h('p',{},'Adaptaciones de presentación: '+(adaptations.map(([w])=>w).join(', ')||'ninguna')+'.'),h('details',{},h('summary',{},'Variantes de escena de ARASAAC ('+variants.length+')'),h('p',{},'Estas representaciones conservan el sustantivo, pero difieren en detalles de la escena prevista. Comprueba que el alumno reconoce la denominación antes de utilizarlas.'),...variants.map(([w,x])=>h('p',{},h('b',{},w+': '),x.senseNote||x.variantNote||x.canonicalSense)))));};
 document.querySelector('.institutional-header .brand-lockup')?.append(h('span',{class:'cast-mark'},'CAST'));
 const castBrand=brand;brand=()=>{const b=castBrand();b.append(h('span',{class:'cast-mark'},'CAST'));return b;};
@@ -3247,6 +3269,10 @@ CAST_AUDIO.counts.entries=CAST_AUDIO.entries.length;
 CAST_AUDIO.counts.byCategory=Object.fromEntries([...new Set(CAST_AUDIO.entries.map(e=>e.category))].map(c=>[c,CAST_AUDIO.entries.filter(e=>e.category===c).length]));
 CAST_AUDIO.counts.entryVoiceSlots=CAST_AUDIO.entries.length;
 CAST_AUDIO.counts.derivedVoiceSlots=CAST_AUDIO.derivedClips.length;
+
+/* CAST 0.6.15: the focus cue is off unless the adult turns it on. */
+const cueOffLoad=Store.load.bind(Store);
+Store.load=function(){const result=cueOffLoad();if(this.data&&!this.data.cueDefault15){for(const p of Object.values(this.data.profiles||{})){if(!p.access?.cueAudio)continue;p.access.cueAudio=false;for(const root of Object.values(p.state?.castSupport||{})){for(const key of Object.keys(root.conditions||{})){try{const parts=JSON.parse(key);if(parts[0]?.cueAudio!==true)continue;parts[0].cueAudio=false;const next=JSON.stringify(parts);if(!(next in root.conditions)){root.conditions[next]=root.conditions[key];root.conditions[next].condition=next;}delete root.conditions[key];}catch(e){}}}logChange(p,'CAST 0.6.15: la pista auditiva al enfocar queda desactivada por defecto. Se puede activar en Acceso.','auto');}this.data.cueDefault15=true;this.save();}return result;};
 
 /* ===== Boot ===== */
 (async function boot() {
