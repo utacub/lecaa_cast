@@ -4,7 +4,7 @@
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   // Exact size of index.html, the only large file (all images, audios, videos and fonts are inside it).
   // maintenance/update-sw.py keeps it in step with sw.js.
-  const APP_BYTES = 96369796;
+  const APP_BYTES = 96372909;
   const UPDATE = 'Nueva versión descargada. Cierra todas las ventanas de LECAA CAST y vuelve a abrir la aplicación para actualizarla.';
   let prompt = null, installed = false, failed = false, phase = 'starting', done = 0, total = APP_BYTES, waiting = false;
   const mb = bytes => (bytes / 1e6).toLocaleString('es-ES', { maximumFractionDigits: bytes < 1e7 ? 1 : 0 });

@@ -2,7 +2,7 @@
 
 Lectura y escritura en castellano para alumnos que utilizan comunicación aumentativa y alternativa (CAA).
 
-Versión **0.6.14**: publicación web y PWA a partir del HTML autónomo aprobado 0.6.3. Se conservan las actividades, las mecánicas, las ilustraciones, los vídeos, las fuentes y todos los audios incorporados. Voz femenina sintética generada con ElevenLabs.
+Versión **0.6.15**: publicación web y PWA a partir del HTML autónomo aprobado 0.6.3. Se conservan las actividades, las mecánicas, las ilustraciones, los vídeos, las fuentes y todos los audios incorporados. Voz femenina sintética generada con ElevenLabs.
 
 ## Uso e instalación
 
@@ -54,6 +54,16 @@ Se corrigen dos desbordamientos en tabletas: cuatro respuestas con imágenes gra
 Comprobados 495 escenarios de disposición en Chromium 153, Firefox 153 y WebKit 26.5 sobre Linux (11 tamaños × 3 tamaños de imagen × 5 actividades por motor), con palabras largas en escritura y lectura. Las 900 imágenes se descodifican en los tres motores. Se comprueban también los seis accesos con eventos de ratón y teclado en Chromium y Firefox, y las siete vistas de configuración en escritorio y tableta. La PWA actualiza desde 0.6.4 tras cerrar las ventanas, conserva los datos y la caché de otras aplicaciones y vuelve a abrir offline.
 
 Estos resultados no certifican todos los equipos Windows, ChromeOS, macOS, iPadOS, Android y Linux. La emulación no equivale a un dispositivo real. La salida de audio, la instalación y los dispositivos de acceso físicos requieren comprobación en cada plataforma, especialmente Safari en iPadOS y macOS. No se declara validada una plataforma por cambiar el tamaño de ventana o el agente de usuario.
+
+## Cambio 0.6.15
+
+Ajustes del acceso con la mirada tras probar la 0.6.14. Registro detallado en `maintenance/mirada-0.6.15.md`.
+
+- **Letras para escribir más grandes con mirada.** Las teclas del teclado reducido pasan de 65 a entre 88 y 128 píxeles, y el teclado completo de LECAA aprovecha todo el ancho.
+- **«Pausa después de seleccionar» solo para la misma celda** con acceso por mirada: las demás celdas se pueden seleccionar enseguida.
+- **Pista auditiva al enfocar**: desactivada por defecto y disponible también con mirada. Activada, dice el nombre de las opciones y de los botones al enfocarlos. Los perfiles existentes pasan a tenerla desactivada.
+
+Comprobado en Chromium simulando la mirada con el ratón. Falta comprobarlo con un lector ocular real.
 
 ## Cambio 0.6.14
 
