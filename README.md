@@ -62,6 +62,7 @@ Ajustes del acceso con la mirada tras probar la 0.6.14. Registro detallado en `m
 - **Letras para escribir más grandes con mirada.** Las teclas del teclado reducido pasan de 65 a entre 88 y 128 píxeles, y el teclado completo de LECAA aprovecha todo el ancho.
 - **«Pausa después de seleccionar» solo para la misma celda** con acceso por mirada: las demás celdas se pueden seleccionar enseguida.
 - **Pista auditiva al enfocar**: desactivada por defecto y disponible también con mirada. Activada, dice el nombre de las opciones y de los botones al enfocarlos. Los perfiles existentes pasan a tenerla desactivada.
+- **Celda de descanso activada por defecto** al elegir un acceso con mirada (y solo entonces). Se puede desactivar en Acceso.
 
 Comprobado en Chromium simulando la mirada con el ratón. Falta comprobarlo con un lector ocular real.
 

@@ -22,6 +22,11 @@ Continuació de `lector-ocular-0.6.14.md`, a partir de les proves de Marc amb la
 - Quan està activada, torna a dir també el nom de les opcions de resposta en enfocar-les (les opcions tornen a portar `data-cue`, a més de `data-name`). Desactivada, no es diu res fins que se selecciona. Això substitueix el punt 4 del registre 0.6.14.
 - Migració única (`Store.data.cueDefault15`): els perfils existents tenien desat el valor antic (`true`) i passen a `false`, amb una entrada a l'historial. Les claus de `state.castSupport[paraula].conditions` es reescriuen perquè no es perdi el nivell de suport desat (la condició inclou `p.access`).
 
+## 4. Cel·la de descans activada per defecte amb mirada
+
+- `ACCESS_DEFAULTS.restCell` passa a `null` (= valor per defecte: es mostra amb `dwell` i `dwellswitch`). `restCell(p)` i la casella d'Accés fan servir `a.restCell ?? true`.
+- En triar un accés de mirada al selector, `a.restCell` torna a `null` i, per tant, la cel·la queda activada. L'adult la pot desactivar amb la casella. Amb els altres accessos no es mostra mai.
+
 ## Comprovacions (Chromium, mirada simulada amb el ratolí)
 
 Mides de tecla i absència de solapaments a 1280 × 800, 1024 × 768, 1280 × 720 i 820 × 1180, amb teclat reduït i complet; pausa per cel·la amb fixació i amb polsador; pista auditiva activada i desactivada amb barrit i amb mirada; migració d'un perfil antic. Falta provar-ho amb un lector ocular real.

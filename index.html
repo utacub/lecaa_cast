@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QuuhFYcpvsG9GSeNF4W1SJpSngtO4IxiHJ9RCn1xM+Y='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; frame-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2Q3m7sm9aLD+BKU81coAvs5OwANk0B8ANo68sjUbiQk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; frame-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="lecaa-revision" content="2026-12-18-cast-0.6.15">
 <title>LECAA CAST · 0.6.15</title>
@@ -948,7 +948,7 @@ const ACCESS_DEFAULTS = {
   interval: 2.0, firstExtra: 1.0, cycles: 2, minPress: 0, lockout: 0.3, autoSelect: 2.5,
   key1: " ", key2: "Enter", clickAsSwitch: false, cueAudio: false,
   // 0.6.14 gaze access: tolerance when the gaze leaves a cell, own dwell time for the control buttons (0 = same), rest cell.
-  dwellGrace: 0.2, dwellCtl: 0, restCell: false, restPos: "br", restSize: "m", fillColor: "amber", frame: null, fill: null,
+  dwellGrace: 0.2, dwellCtl: 0, restCell: null, restPos: "br", restSize: "m", fillColor: "amber", frame: null, fill: null,
 };
 // Colours of the time indicator, taken from the palette of the application.
 const FILL_COLORS = [["amber", "Ámbar", "#c47c06"], ["teal", "Verde azulado", "#17676b"], ["blue", "Azul", "#0a6c8f"], ["green", "Verde", "#24674e"], ["coral", "Coral", "#cd6048"], ["slate", "Gris", "#536a6d"]];
@@ -1285,7 +1285,7 @@ function stageShell() {
 // Rest cell for gaze access (0.6.14). Position and size are chosen by the adult in the Access tab.
 function restCell(p) {
   const a = p.access || {};
-  if (!a.restCell || !gazeMode(a.mode)) return null;
+  if (!(a.restCell ?? true) || !gazeMode(a.mode)) return null;
   const pos = REST_POSITIONS.some(x => x[0] === a.restPos) ? a.restPos : "br", size = REST_SIZES.some(x => x[0] === a.restSize) ? a.restSize : "m";
   return h("button", { class: "rest-cell rest-" + pos + " rest-size-" + size, type: "button", "data-rest": "", "data-pos": pos, "data-size": size, "aria-pressed": "false", "aria-label": "Celda de descanso: pausa o reanuda la selección con la mirada" },
     h("span", { class: "rest-icon rest-icon-off", "aria-hidden": "true" }, icon("pause")), h("span", { class: "rest-icon rest-icon-on", "aria-hidden": "true" }, icon("play")), h("span", { class: "rest-label" }, "Descanso"));
@@ -1776,7 +1776,7 @@ function accessView(p, rerender) {
   const keyName = k => k === " " ? "Espacio" : k;
   const keyInput = (k) => { const b = h("button", { class: "btn ghost small", type: "button" }, keyName(a[k])); b.onclick = () => { b.textContent = "Pulsa el pulsador…"; const f = ev => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener("keydown", f, true); set(k, ev.key, k === "key1" ? "tecla del pulsador 1" : "tecla del pulsador 2"); b.textContent = keyName(ev.key); }; document.addEventListener("keydown", f, true); }; return b; };
   const parts = [
-    field("Cómo accede el alumno", sel(m, Object.entries(MODE_NAMES), v => { set("mode", v, "mode"); a.frame = null; a.fill = null; rerender(); })),
+    field("Cómo accede el alumno", sel(m, Object.entries(MODE_NAMES), v => { set("mode", v, "mode"); a.frame = null; a.fill = null; if (gazeMode(v)) a.restCell = null; rerender(); })),
   ];
   // Selection frame and time layer: each can be shown alone or both together; changing the access mode restores its default.
   const timed = m === "dwell" || m === "auto" || m === "step1";
@@ -1792,9 +1792,9 @@ function accessView(p, rerender) {
     parts.push(field("Color del indicador de tiempo", h("span", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, sel(a.fillColor || "amber", FILL_COLORS.map(c => [c[0], c[1]]), v => { set("fillColor", v, "color del indicador de tiempo"); rerender(); }), swatch), m === "dwell" ? "Mientras el alumno mira una celda, una capa semitransparente crece de izquierda a derecha y se completa cuando termina el tiempo de fijación." : "Mientras un elemento está enfocado, una capa semitransparente crece de izquierda a derecha y se completa cuando termina su tiempo."));
   }
   if (gazeMode(m)) {
-    parts.push(chk("Mostrar una celda de descanso", !!a.restCell, v => { set("restCell", v, "celda de descanso"); rerender(); }));
+    parts.push(chk("Mostrar una celda de descanso", a.restCell ?? true, v => { set("restCell", v, "celda de descanso"); rerender(); }));
     parts.push(h("p", { class: "muted", style: "font-size:13px;margin:0" }, m === "dwell" ? "Cuando el alumno fija la mirada en la celda de descanso, la mirada deja de seleccionar y puede mirar la pantalla con calma. Para continuar, vuelve a fijar la mirada en la celda." : "Cuando el alumno mira la celda de descanso y pulsa, la mirada deja de enfocar y el pulsador deja de seleccionar. Para continuar, vuelve a mirar la celda y pulsa."));
-    if (a.restCell) {
+    if (a.restCell ?? true) {
       parts.push(field("Posición de la celda de descanso", sel(a.restPos || "br", REST_POSITIONS, v => set("restPos", v, "posición de la celda de descanso"))));
       parts.push(field("Tamaño de la celda de descanso", sel(a.restSize || "m", REST_SIZES, v => set("restSize", v, "tamaño de la celda de descanso"))));
     }

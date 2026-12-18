@@ -53,6 +53,15 @@ Store.load=function(){const result=cueOffLoad();if(this.data&&!this.data.cueDefa
 
 /* ===== Boot ===== */""")
 
+# ---------- rest cell: shown by default with gaze access (null = default); choosing a gaze mode turns it on ----------
+rep("""dwellGrace: 0.2, dwellCtl: 0, restCell: false,""", """dwellGrace: 0.2, dwellCtl: 0, restCell: null,""")
+rep("""  if (!a.restCell || !gazeMode(a.mode)) return null;""", """  if (!(a.restCell ?? true) || !gazeMode(a.mode)) return null;""")
+rep("""v => { set("mode", v, "mode"); a.frame = null; a.fill = null; rerender(); })),""", """v => { set("mode", v, "mode"); a.frame = null; a.fill = null; if (gazeMode(v)) a.restCell = null; rerender(); })),""")
+rep("""    parts.push(chk("Mostrar una celda de descanso", !!a.restCell,""", """    parts.push(chk("Mostrar una celda de descanso", a.restCell ?? true,""")
+rep("""    if (a.restCell) {
+      parts.push(field("Posición de la celda de descanso",""", """    if (a.restCell ?? true) {
+      parts.push(field("Posición de la celda de descanso",""")
+
 # ---------- stage class for gaze access ----------
 rep(''' Access.setRest(false);stage.querySelector(':scope>[data-rest]')?.remove();''',
     ''' stage.classList.toggle('gaze-access',gazeMode(S.p.access.mode));
