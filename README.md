@@ -2,7 +2,7 @@
 
 Lectura y escritura en castellano para alumnos que utilizan comunicación aumentativa y alternativa (CAA).
 
-Versión **0.6.13**: publicación web y PWA a partir del HTML autónomo aprobado 0.6.3. Se conservan las actividades, las mecánicas, las ilustraciones, los vídeos, las fuentes y todos los audios incorporados. Voz femenina sintética generada con ElevenLabs.
+Versión **0.6.14**: publicación web y PWA a partir del HTML autónomo aprobado 0.6.3. Se conservan las actividades, las mecánicas, las ilustraciones, los vídeos, las fuentes y todos los audios incorporados. Voz femenina sintética generada con ElevenLabs.
 
 ## Uso e instalación
 
@@ -54,6 +54,18 @@ Se corrigen dos desbordamientos en tabletas: cuatro respuestas con imágenes gra
 Comprobados 495 escenarios de disposición en Chromium 153, Firefox 153 y WebKit 26.5 sobre Linux (11 tamaños × 3 tamaños de imagen × 5 actividades por motor), con palabras largas en escritura y lectura. Las 900 imágenes se descodifican en los tres motores. Se comprueban también los seis accesos con eventos de ratón y teclado en Chromium y Firefox, y las siete vistas de configuración en escritorio y tableta. La PWA actualiza desde 0.6.4 tras cerrar las ventanas, conserva los datos y la caché de otras aplicaciones y vuelve a abrir offline.
 
 Estos resultados no certifican todos los equipos Windows, ChromeOS, macOS, iPadOS, Android y Linux. La emulación no equivale a un dispositivo real. La salida de audio, la instalación y los dispositivos de acceso físicos requieren comprobación en cada plataforma, especialmente Safari en iPadOS y macOS. No se declara validada una plataforma por cambiar el tamaño de ventana o el agente de usuario.
+
+## Cambio 0.6.14
+
+Mejoras para el acceso con lector ocular, a partir de la observación de una profesional. El registro detallado, pensado para llevar los mismos cambios a LECAA en catalán, está en `maintenance/lector-ocular-0.6.14.md`.
+
+- **Responder desde el principio.** Con cualquier acceso, el alumno puede responder mientras suena el enunciado o se nombran las opciones: la locución se interrumpe y la respuesta se confirma enseguida. Con barrido, una pulsación mientras se nombra una opción la selecciona; en otro momento, salta la locución y empieza el barrido. En Presentación, «Obligar a escuchar todo el enunciado y todas las opciones antes de responder» recupera el comportamiento anterior. Cada respuesta anticipada queda registrada (opciones escuchadas y tiempo).
+- **Fijación.** Si la mirada ya está sobre un elemento cuando se puede seleccionar, la fijación empieza sin tener que salir y volver a entrar. «Margen al salir de la celda» (0,2 s por defecto) conserva el progreso si la mirada sale un instante. Los botones de control pueden tener su propio tiempo de fijación.
+- **Celda de descanso** (solo con acceso por mirada). Al fijar la mirada en ella, la mirada deja de seleccionar hasta que se vuelve a fijar en la celda; con mirada y pulsador, se mira y se pulsa. El adulto elige si se muestra, su posición (seis) y su tamaño (tres) en Acceso. Durante el descanso no se dan ayudas automáticas.
+- **Las opciones no se dicen al enfocarlas.** Con mirada o barrido, la palabra de una opción ya no se oye al mirarla o al pasar el barrido: solo cuando el programa nombra las opciones y en la confirmación.
+- **Indicador de tiempo.** El anillo de fijación se sustituye por una capa semitransparente que crece de izquierda a derecha sobre la celda y se completa cuando termina el tiempo, también en el barrido automático. El color se elige en Acceso entre seis de la paleta de la aplicación. El marco de selección y la capa son opcionales y se pueden mostrar por separado o juntos: por defecto, el barrido muestra solo el marco y la mirada con tiempo de fijación solo la capa.
+
+Comprobado en Chromium simulando la mirada con el ratón y los pulsadores con el teclado, en las cinco actividades y con tres tamaños de pantalla. Falta comprobarlo con un lector ocular y con pulsadores reales.
 
 ## Cambio 0.6.13
 
